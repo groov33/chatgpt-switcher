@@ -12,4 +12,4 @@ A clear description of the feature.
 The problem it solves or the workflow it improves.
 
 **Notes**
-This tool aims to stay a small, dependency-free, single-file script - see CONTRIBUTING.md for scope.
+This tool aims to stay a small, dependency-free PowerShell utility — see docs/CONTRIBUTING.md for scope.

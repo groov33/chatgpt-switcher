@@ -2,14 +2,13 @@
 
 Windowsで**ChatGPTデスクトップアプリ**の複数アカウントを、Googleのアカウント切替のように切り替えるツールです。小さな一覧から選ぶと、そのアカウント専用のChatGPTウィンドウが開きます。複数アカウントの同時起動もできます。
 
-依存ゼロのPowerShellスクリプト1本。**インストール不要・常駐なし・約35KB・中身は全部読める。** 今のログインは「メイン」としてそのまま残ります。
+依存ゼロのPowerShellスクリプト群で動作し、**日本語・英語の自動切替**（`-Lang ja|en` で明示指定も可）に対応しています。**インストール不要・常駐なし・中身はすべて読める**構成で、今のログインは「メイン」としてそのまま残ります。
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 ![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-blue)
 ![PowerShell 5.1+](https://img.shields.io/badge/PowerShell-5.1%2B-5391FE)
 
-> [English README](README.md)
-> ※日本語版スクリプト: `ChatGPT-Switcher.ja.ps1`
+> [English README](../README.md)
 
 ---
 
@@ -17,7 +16,7 @@ Windowsで**ChatGPTデスクトップアプリ**の複数アカウントを、Go
 
 2026年時点で、ChatGPTの**Web版**は最大2アカウントの切替に対応しましたが、**デスクトップアプリ**（新しいMicrosoft Store版・パッケージ名 `OpenAI.Codex`）にはアカウント切替が一切ありません。毎回ログアウト→ログインが必要でした。
 
-このスクリプトは、デスクトップアプリにGoogle風のアカウント切替を与えます。ワンクリックで各アカウント、すべて小さな一覧から。
+このツールは、デスクトップアプリにGoogle風のアカウント切替を与えます。ワンクリックで各アカウント、すべて小さな一覧から。
 
 ## 特長
 
@@ -26,8 +25,9 @@ Windowsで**ChatGPTデスクトップアプリ**の複数アカウントを、Go
 - **同時起動** — 仕事用と個人を別ウィンドウで並べて使える
 - **アカウント別ショートカット** — 自動作成。デスクトップから直接起動できる
 - **トレイ常駐** — タスクトレイに常駐。左クリックで一覧、右クリックで各アカウントを直接起動
+- **日英バイリンガル対応** — Windows の表示言語から自動判定（`locales/ja.json` / `locales/en.json`、`-Lang` で指定も可能）
 - **今のログインはそのまま** — 「メイン」として表示。移行も上書きもしない
-- **インストール不要・依存なし** — PowerShellスクリプトと `.cmd` だけ。トレイ常駐を選ばない限り何も常駐しない
+- **インストール不要・依存なし** — PowerShell スクリプトと `.cmd` だけ。トレイ常駐を選ばない限り何も常駐しない
 
 ## 2つのモード
 
@@ -62,15 +62,15 @@ ChatGPTデスクトップアプリはElectron製で、次の2つで完全に別�
 PowerShellで実行:
 
 ```powershell
-irm https://raw.githubusercontent.com/__OWNER__/__REPO__/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/groov33/chatgpt-switcher/main/scripts/install.ps1 | iex
 ```
 
-`Documents\ChatGPT-Switcher` にスクリプトを置き、スタートメニューとデスクトップにショートカットを作ります。システムには何もインストールされません。
+`Documents\ChatGPT-Switcher` にスクリプト一式を配置し、スタートメニューとデスクトップにショートカットを作ります。システムには何もインストールされません。
 
 ### 方法B — 手動
 
 1. このリポジトリをダウンロード（緑の **Code** → Download ZIP）またはクローン。
-2. `ChatGPT-Switcher` フォルダを好きな場所（例: `Documents\ChatGPT-Switcher`）に置く。
+2. フォルダ一式を好きな場所（例: `Documents\ChatGPT-Switcher`）に置く。
 3. `ChatGPT-Switcher.cmd` をダブルクリック。
 
 実行ポリシーの変更は不要です（そのプロセスだけ `-ExecutionPolicy Bypass` で動きます）。
@@ -97,7 +97,9 @@ ChatGPT-Switcher.cmd -Setup           一覧のショートカットをデスク
 ChatGPT-Switcher.cmd -Tray            タスクトレイ常駐
 ChatGPT-Switcher.cmd -AutoStartTray   トレイ常駐をWindows起動時に自動開始
 ChatGPT-Switcher.cmd -Diagnose        環境診断
+ChatGPT-Switcher.cmd -Lang ja|en      表示言語を指定（既定: auto）
 ChatGPT-Switcher.cmd -Version         バージョン表示
+ChatGPT-Switcher.cmd -Help            ヘルプ表示
 ```
 
 ## 注意・制限
@@ -106,7 +108,7 @@ ChatGPT-Switcher.cmd -Version         バージョン表示
 - 全ウィンドウのタスクバーアイコンは同じです。判別はアプリ左下のアバター、または一覧の「● 起動中」表示で。
 - アプリのアップデートで内部仕様が変わると起動できなくなる可能性があります。`-Diagnose` の出力を添えてissueを立ててください。
 - 複数アカウントの所持自体はOpenAIの規約で禁止されていませんが、**Team/Enterpriseの管理ワークスペース**では管理者のポリシーに従ってください。
-- これは**非公式**ツールで、OpenAIとは無関係です。自己責任で利用してください（[LICENSE](LICENSE) 参照）。
+- これは**非公式**ツールで、OpenAIとは無関係です。自己責任で利用してください（[LICENSE](../LICENSE) 参照）。
 
 ## アンインストール
 
@@ -114,7 +116,7 @@ ChatGPT-Switcher.cmd -Version         バージョン表示
 
 ## コントリビュート
 
-Issue / PR 歓迎です（[CONTRIBUTING.md](CONTRIBUTING.md)）。設計上、小さな1ファイルツールに保つ方針です。
+Issue / PR 歓迎です（[CONTRIBUTING.md](CONTRIBUTING.md)）。設計上、外部依存のない小さな PowerShell 構成に保つ方針です。
 
 ## クレジット・謝辞
 
@@ -126,4 +128,4 @@ Issue / PR 歓迎です（[CONTRIBUTING.md](CONTRIBUTING.md)）。設計上、�
 
 ## ライセンス
 
-[MIT](LICENSE)
+[MIT](../LICENSE)

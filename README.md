@@ -1,4 +1,4 @@
-# ChatGPT Switcher for Windows (English Edition)
+# ChatGPT Switcher for Windows
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-blue)
@@ -7,11 +7,10 @@
 
 Switch seamlessly between multiple **ChatGPT desktop app** accounts on Windows — styled like Google's familiar account chooser. Select an account from a compact, distraction-free picker window to launch it in its own isolated ChatGPT instance. You can even run several accounts side by side simultaneously!
 
-A lightweight, dependency‑free PowerShell tool. **No complex installer, no persistent background bloat, ~35 KB, and 100% auditable open-source code.** Your existing desktop sign-in remains untouched as **"Main"**.
+A lightweight, dependency-free PowerShell tool with built-in **English & Japanese** localization (`-Lang en|ja`, auto-detected from your Windows UI language). **No complex installer, no persistent background bloat, and 100% auditable open-source code.** Your existing desktop sign-in remains untouched as **"Main"**.
 
 > 🌐 **Language Switcher**:
-> - [日本語 README はこちら / Japanese README](README.ja.md)
-> - Original Japanese script is preserved as [`ChatGPT-Switcher.ja.ps1`](ChatGPT-Switcher.ja.ps1).
+> - [日本語 README はこちら / Japanese README](docs/README.ja.md)
 
 ---
 
@@ -35,6 +34,7 @@ While the ChatGPT **web** app allows basic switching between up to two accounts,
 - **Per-Account Desktop Shortcuts** — Automatically generates desktop shortcuts for registered accounts (e.g., `ChatGPT - Work.lnk`) so you can launch straight into a specific profile.
 - **Taskbar Jump List Integration** — Pin the switcher to your Windows taskbar. Right-clicking the pinned icon displays your accounts directly in the Windows Jump List for instant access.
 - **System Tray Mode** — Run minimized in the notification area. Left-click to open the picker, or right-click to launch any account or configure settings.
+- **Bilingual UI (EN / JA)** — Automatically uses English or Japanese based on your Windows display language, or override with `-Lang en` / `-Lang ja`.
 - **Preserves Your Default Login** — Your existing ChatGPT desktop configuration is automatically recognized and preserved as **"Main"**. Nothing is overwritten or erased.
 - **Zero External Dependencies** — Written purely in native Windows PowerShell 5.1 / 7+ and Windows Forms. No Node.js, Python, or third-party background services required.
 
@@ -60,13 +60,13 @@ The official ChatGPT Windows desktop application is an Electron application that
 
 ```mermaid
 flowchart TD
-    Launcher["ChatGPT-Switcher.cmd / PowerShell"] --> Config["%USERPROFILE%\\ChatGPT-Accounts\\accounts.json"]
+    Launcher["ChatGPT-Switcher.cmd / src/ChatGPT-Switcher.ps1"] --> Config["%USERPROFILE%\\ChatGPT-Accounts\\accounts.json"]
     Config --> ModeCheck{"Mode?"}
-    
+
     ModeCheck -- "Isolated" --> IsoDir["%USERPROFILE%\\ChatGPT-Accounts\\&lt;id&gt;\\"]
     IsoDir --> IsoEnv["Set CODEX_HOME & CODEX_ELECTRON_USER_DATA_PATH<br/>Launch ChatGPT.exe --user-data-dir"]
     IsoEnv --> Window1["Isolated ChatGPT Window (Simultaneous)"]
-    
+
     ModeCheck -- "Full-Share" --> SharedDir["Real ~/.codex"]
     SharedDir --> AuthSwap["Swap auth.json from stored profile"]
     AuthSwap --> Window2["Shared ChatGPT Window (One at a time)"]
@@ -99,7 +99,7 @@ Each profile is stored under `%USERPROFILE%\ChatGPT-Accounts\<id>\` containing i
 Open PowerShell and execute:
 
 ```powershell
-irm https://raw.githubusercontent.com/groov33/chatgpt-switcher/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/groov33/chatgpt-switcher/main/scripts/install.ps1 | iex
 ```
 
 This installs the switcher into `Documents\ChatGPT-Switcher` and creates convenient Start Menu and Desktop shortcuts. It does not modify system files or require administrative privileges.
@@ -140,7 +140,7 @@ Right-click any registered account button in the picker window for quick actions
 
 ## ⌨️ Command-Line Interface (CLI)
 
-You can script or automate the switcher using CLI flags with either `ChatGPT-Switcher.cmd` or `powershell -File ChatGPT-Switcher.ps1`:
+You can script or automate the switcher using CLI flags with either `ChatGPT-Switcher.cmd` or `powershell -File src\ChatGPT-Switcher.ps1`:
 
 | Command Flag | Description |
 |---|---|
@@ -155,7 +155,34 @@ You can script or automate the switcher using CLI flags with either `ChatGPT-Swi
 | `-Tray` | Starts the background system tray icon. |
 | `-AutoStartTray` | Registers the system tray icon to launch automatically on Windows login. |
 | `-Diagnose` | Runs a complete environment diagnostic (app paths, MSIX packages, active processes). |
+| `-Lang <en\|ja>` | Forces English or Japanese UI/CLI messages (defaults to `auto`). |
 | `-Version` | Displays the current script version. |
+| `-Help` | Displays CLI usage help. |
+
+---
+
+## 📁 Project Structure
+
+```text
+chatgpt-switcher/
+├── ChatGPT-Switcher.cmd     # Windows entry point (double-click & CLI wrapper)
+├── LICENSE                  # MIT License
+├── README.md                # Project documentation (English)
+├── docs/                    # Additional docs (README.ja.md, CHANGELOG.md, CONTRIBUTING.md)
+├── locales/                 # UI & CLI localization strings (en.json, ja.json)
+├── scripts/                 # Web installer (install.ps1)
+├── src/                     # Modular PowerShell source files
+│   ├── ChatGPT-Switcher.ps1 # CLI/GUI entry point and module loader
+│   ├── Common.ps1           # Localization, logging, dialogs, utilities
+│   ├── AppDetection.ps1     # Store (OpenAI.Codex) & installer detection
+│   ├── Config.ps1           # Account CRUD and accounts.json persistence
+│   ├── Launcher.ps1         # Process tracking, isolated & Full-Share launch
+│   ├── NativeShell.ps1      # Windows AppUserModelID, Jump List, shortcuts
+│   ├── PickerGui.ps1        # WinForms account picker window
+│   ├── TrayGui.ps1          # System tray icon and menu
+│   └── Diagnostics.ps1      # -Diagnose report & -Help output
+└── tests/                   # Pester unit and structure tests
+```
 
 ---
 
@@ -196,7 +223,7 @@ Because ChatGPT Switcher is completely standalone and does not register system s
 
 ## 🤝 Contributing
 
-Contributions, bug reports, and enhancements are welcome! Please check [CONTRIBUTING.md](CONTRIBUTING.md) for details on code style and guidelines.
+Contributions, bug reports, and enhancements are welcome! Please check [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) and [docs/CHANGELOG.md](docs/CHANGELOG.md) for guidelines and release history.
 
 ---
 

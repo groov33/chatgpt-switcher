@@ -6,6 +6,8 @@ _relaunch*.cmd
 _tidy*.cmd
 *_log.txt
 switcher.log
+TestResults*.xml
+*.tmp
 
 # OS / editor
 Thumbs.db
